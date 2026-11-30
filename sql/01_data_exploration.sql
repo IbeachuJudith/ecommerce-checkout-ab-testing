@@ -31,3 +31,50 @@ ORDER BY total_events DESC;
 SELECT refund_status, COUNT(*) AS total_refunds
 FROM refunds
 GROUP BY refund_status;
+
+-- Assigned Variant By Acqusition Channel
+SELECT
+    assigned_variant,
+    acquisition_channel,
+    COUNT(DISTINCT user_id) AS total_users
+FROM user_assignment
+GROUP BY assigned_variant, acquisition_channel
+ORDER BY acquisition_channel;
+
+-- Assigned Variant By Device Type
+SELECT
+    assigned_variant,
+    device_type,
+    COUNT(DISTINCT user_id) AS total_users
+FROM user_assignment
+GROUP BY assigned_variant, device_type;
+
+-- By Country
+SELECT
+    assigned_variant,
+    country,
+    COUNT(DISTINCT user_id) AS total_users
+FROM user_assignment
+GROUP BY assigned_variant, country
+ORDER BY country;
+
+-- Orders By Variants
+SELECT
+    u.assigned_variant,
+    COUNT(DISTINCT o.order_id) AS total_purchases
+FROM user_assignment u
+JOIN orders o
+    ON u.user_id = o.user_id
+  AND o.clean_order_ts >= u.clean_assigned_ts
+GROUP BY u.assigned_variant;
+
+-- Completed Orders By Variants
+SELECT
+    u.assigned_variant,
+    COUNT(DISTINCT o.order_id) AS total_purchases
+FROM user_assignment u
+JOIN orders o
+    ON u.user_id = o.user_id
+  AND o.clean_order_ts >= u.clean_assigned_ts
+  AND o.order_status = 'Completed'
+GROUP BY u.assigned_variant;
